@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@vault-sync/shared": "^0.0.1",
-    "node-diff3": "^3.2.1"
+    "node-diff3": "^4.0.0"
   },
   "devDependencies": {
     "builtin-modules": "^5.5.0",
