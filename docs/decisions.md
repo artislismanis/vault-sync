@@ -970,7 +970,8 @@ date-based tags and are the likely offender here.
 
 **2026-10-31 — Character-level highlighting in conflict and version diffs:
 an additive layer over `lineDiff`, grapheme tokens, 0.5 similarity
-threshold, 2,000-unit line limit and a 250k-cell work budget; supersedes the
+threshold, 2,000-unit line limit, a 250k-cell diff budget and a 500k-unit
+segmentation allowance; supersedes the
 "line-level only" scope call of 2026-08-24.** The 2026-08-24 entry deferred
 this because `DiffLine` cannot pair a deleted line with its replacement.
 Rather than change that shape (and every `lineDiff` caller and test), the new
@@ -1021,7 +1022,15 @@ variables, higher alpha, so it follows light and dark).
   whose lines are mostly different is effectively limited to about 500
   graphemes a side; a large rewrite of longer lines shows whole-line. The
   first cut used 2M cells (≈ 80 ms on random text); review found it let
-  repetitive text through at ~8× that, hence 250k.
+  repetitive text through at ~8× that, hence 250k. Segmentation and NFC
+  normalisation run before any cell is charged, so a second allowance bounds
+  them: **500,000 UTF-16 units** of text per call (`MAX_INLINE_UNITS`, old +
+  new per pair, charged up front). Measured: 500 pairs of 2,000-character
+  lines with one-character edits — the most a 1 MB preview allows — took
+  ~300 ms on desktop with only the cell budget, since each diff is trivial
+  but segmenting 2 MB is not (~0.15 µs a unit); 500k units is ~75 ms and
+  still covers about 2,500 changed 100-character lines. A pair that does not
+  fit falls back to whole-line; smaller pairs after it still can.
 
 **Rules out**: changing `DiffLine`'s shape; word-level tokens (the ticket
 asks for characters); a code-point fallback without `Intl.Segmenter`; a

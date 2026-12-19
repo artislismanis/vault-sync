@@ -9,6 +9,21 @@ import {
 } from './inlinediff';
 import { DiffLine, lineDiff } from './linediff';
 
+/** Segmenter that counts `segment()` calls, to assert work that was skipped. */
+const countingSegmenter = () => {
+  let n = 0;
+  const base = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+  return {
+    calls: () => n,
+    segmenter: {
+      segment(input: string) {
+        n++;
+        return base.segment(input);
+      },
+    },
+  };
+};
+
 const del = (text: string): DiffLine => ({ kind: 'del', text });
 const add = (text: string): DiffLine => ({ kind: 'add', text });
 
@@ -182,11 +197,14 @@ describe('grapheme integrity', () => {
 });
 
 describe('size limits', () => {
-  it('falls back to whole-line for a 100,000+ character line, quickly', () => {
+  it('falls back to whole-line for a 100,000+ character line without segmenting it', () => {
     const long = 'word '.repeat(25_000); // 125,000 chars
-    const start = performance.now();
-    const [d, a] = pair(long + 'old', long + 'new');
-    expect(performance.now() - start).toBeLessThan(500);
+    const { segmenter, calls } = countingSegmenter();
+    const [d, a] = addInlineMarks([del(long + 'old'), add(long + 'new')], { segmenter }) as [
+      InlineLine,
+      InlineLine,
+    ];
+    expect(calls()).toBe(0);
     expect(d.text.length).toBeGreaterThanOrEqual(100_000);
     expect(d.marks).toBeUndefined();
     expect(a.marks).toBeUndefined();
@@ -238,9 +256,7 @@ describe('size limits', () => {
     const similarNew = `${'p'.repeat(100)}${'klmnopqrst'.repeat(10)}${'q'.repeat(100)}`;
     const input = [del(rnd(1, side)), del(similarOld), add(rnd(2, side)), add(similarNew)];
 
-    const start = performance.now();
     const out = addInlineMarks(input);
-    expect(performance.now() - start).toBeLessThan(1_000);
     // The random pair's diff ran and spent the budget, so the 100×100 similar
     // pair behind it falls back...
     expect(out[1]!.marks).toBeUndefined();
@@ -248,34 +264,50 @@ describe('size limits', () => {
     expect(addInlineMarks([del(similarOld), add(similarNew)])[0]!.marks).toBeDefined();
   });
 
-  it('keeps repetitive text, the slowest shape for the LCS, within a safe time', () => {
-    // Adversarial for the diff: every grapheme matches many on the other side.
-    // 500×500 = 250k cells is the most the budget lets through.
-    const start = performance.now();
-    addInlineMarks([del(`b${'a'.repeat(499)}`), add(`${'a'.repeat(499)}b`)]);
-    expect(performance.now() - start).toBeLessThan(1_000);
+  it('lets the slowest-shape pair in at the budget edge and keeps the larger one out', () => {
+    // Adversarial for the LCS: every grapheme matches many on the other side.
+    // 500×500 = 250k cells is the most the budget lets through, and it is
+    // highlighted. (No wall-clock assertion: the vitest timeout guards hangs.)
+    const [d500] = pair(`b${'a'.repeat(499)}`, `${'a'.repeat(499)}b`);
+    expect(d500.marks).toBeDefined();
 
-    // 700×700 = 490k cells: this took ~640 ms to diff; now it never runs.
-    const t1 = performance.now();
-    const [d] = pair('ab'.repeat(350), 'ba'.repeat(350));
-    expect(d.marks).toBeUndefined();
-    expect(performance.now() - t1).toBeLessThan(100);
+    // 700×700 = 490k cells took ~640 ms to diff; it must never run.
+    const [d700] = pair('ab'.repeat(350), 'ba'.repeat(350));
+    expect(d700.marks).toBeUndefined();
   });
 
-  it('stops segmenting once the budget is spent', () => {
-    let calls = 0;
-    const base = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-    const segmenter = {
-      segment(input: string) {
-        calls++;
-        return base.segment(input);
-      },
-    };
+  it('stops segmenting once the cell budget is spent', () => {
+    const { segmenter, calls } = countingSegmenter();
     const lines: DiffLine[] = [];
     for (let i = 0; i < 20; i++) lines.push(del(`s ${'a'.repeat(40)} e`));
     for (let i = 0; i < 20; i++) lines.push(add(`s ${'b'.repeat(40)} e`));
     addInlineMarks(lines, { segmenter, maxCells: 1_600 }); // one dissimilar pair
-    expect(calls).toBe(2); // one pair segmented (old + new); the other 19 skipped
+    expect(calls()).toBe(2); // one pair segmented (old + new); the other 19 skipped
+  });
+
+  it('caps total segmented text even when every diff is tiny', () => {
+    const { segmenter, calls } = countingSegmenter();
+    const line = (c: string) => `${'x'.repeat(100)}${c}${'x'.repeat(100)}`; // 201 units
+    const lines: DiffLine[] = [];
+    for (let i = 0; i < 10; i++) lines.push(del(line('a')));
+    for (let i = 0; i < 10; i++) lines.push(add(line('b')));
+    // 402 units a pair: a 1,000-unit allowance covers two pairs.
+    const out = addInlineMarks(lines, { segmenter, maxUnits: 1_000 });
+    expect(calls()).toBe(4);
+    expect(out.map((l) => l.marks !== undefined)).toEqual([
+      ...[true, true, ...Array(8).fill(false)],
+      ...[true, true, ...Array(8).fill(false)],
+    ]);
+  });
+
+  it('skips only the pairs that do not fit the segmentation allowance', () => {
+    const big = (c: string) => `${'x'.repeat(300)}${c}${'x'.repeat(300)}`;
+    const out = addInlineMarks(
+      [del(big('a')), del('one two three'), add(big('b')), add('one 2 three')],
+      { maxUnits: 100 },
+    );
+    expect(out[0]!.marks).toBeUndefined(); // 602 units: over the allowance
+    expect(out[1]!.marks).toBeDefined(); // 24 units: still fits
   });
 
   it('returns the diff unchanged when Intl.Segmenter is unavailable', () => {

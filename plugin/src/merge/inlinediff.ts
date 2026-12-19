@@ -43,6 +43,18 @@ export const MAX_INLINE_LINE_LENGTH = 2_000;
  */
 export const MAX_INLINE_CELLS = 250_000;
 
+/**
+ * Cap on text segmented per `addInlineMarks` call: the sum of
+ * (old + new) UTF-16 units over every pair that reaches segmentation. Grapheme
+ * segmentation and NFC normalisation are linear but not free (~0.15 µs a unit
+ * on desktop), and they run before any cell is charged, so many long lines
+ * with tiny edits are cheap in cells yet add up: 500 pairs of 2,000-character
+ * lines (the most a 1 MB preview allows) took ~300 ms. 500,000 units is
+ * ~75 ms on desktop and still covers ~2,500 changed 100-character lines. A
+ * pair that no longer fits falls back to whole-line.
+ */
+export const MAX_INLINE_UNITS = 500_000;
+
 type Segmenter = { segment(input: string): Iterable<{ segment: string; index: number }> };
 
 export type InlineOptions = {
@@ -51,6 +63,7 @@ export type InlineOptions = {
   minSimilarity?: number;
   maxLineLength?: number;
   maxCells?: number;
+  maxUnits?: number;
 };
 
 let defaultSegmenter: Segmenter | null | undefined;
@@ -89,6 +102,7 @@ export function addInlineMarks(diff: DiffLine[], options: InlineOptions = {}): I
   const minSimilarity = options.minSimilarity ?? MIN_INLINE_SIMILARITY;
   const maxLineLength = options.maxLineLength ?? MAX_INLINE_LINE_LENGTH;
   let cellsLeft = options.maxCells ?? MAX_INLINE_CELLS;
+  let unitsLeft = options.maxUnits ?? MAX_INLINE_UNITS;
 
   const out: InlineLine[] = diff.slice();
   let i = 0;
@@ -108,6 +122,9 @@ export function addInlineMarks(diff: DiffLine[], options: InlineOptions = {}): I
       const newText = diff[delEnd + k]!.text;
       if (cellsLeft <= 0) break; // budget spent: skip segmenting the rest
       if (oldText.length > maxLineLength || newText.length > maxLineLength) continue;
+      const units = oldText.length + newText.length;
+      if (units > unitsLeft) continue;
+      unitsLeft -= units; // charged up front: segmenting happens whatever follows
 
       const result = markPair(oldText, newText, segmenter, minSimilarity, cellsLeft);
       if (!result) continue; // over budget: no diff ran, nothing to charge

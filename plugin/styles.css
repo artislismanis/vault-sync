@@ -100,6 +100,17 @@
 
 .vault-sync-diff-del .vault-sync-diff-mark {
   background: rgba(var(--color-red-rgb), 0.4);
+  /* The line's muted text drops to ~3:1 on the stronger tint. */
+  color: var(--text-normal);
+}
+
+/* Light text on the stronger tint falls under 4.5:1 in dark themes. */
+.theme-dark .vault-sync-diff-add .vault-sync-diff-mark {
+  background: rgba(var(--color-green-rgb), 0.3);
+}
+
+.theme-dark .vault-sync-diff-del .vault-sync-diff-mark {
+  background: rgba(var(--color-red-rgb), 0.3);
 }
 
 .vault-sync-diff-gap {
