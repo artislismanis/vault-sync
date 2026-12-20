@@ -17,9 +17,11 @@ BRAT handles updates on each device: BRAT settings → "Check for updates"
 
 ## Releasing (maintainer)
 
-Tag a release as described in `AGENTS.md` (`npm version patch -w plugin -w
-server`, commit, bare-semver tag, push). GitHub Actions publishes the BRAT
-release assets and the container image.
+Follow the release steps in `AGENTS.md`: bump the version on a branch with no
+tag, merge its pull request, tag the commit the merge put on `main`, then push
+that one tag by name. GitHub Actions stops the release if the tagged commit is
+not on `main`. Otherwise it publishes the BRAT release assets and the container
+image.
 
 ## Logs
 

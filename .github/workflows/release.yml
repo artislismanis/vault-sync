@@ -15,7 +15,20 @@ permissions:
   contents: read
 
 jobs:
+  # Runs first: a tag can sit on a commit that is not on main, and the tag
+  # alone starts the release. Needs full history, as the default checkout is
+  # one commit deep and would call every commit "not on main".
+  check-main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: .github/scripts/check-on-main.sh "$GITHUB_SHA"
+
   test:
+    needs: check-main
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
