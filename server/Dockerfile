@@ -1,7 +1,7 @@
 # Both stages MUST use the same Node image: better-sqlite3 is a native module
 # and NODE_MODULE_VERSION must match at runtime. Debian (not Alpine) so npm
 # uses prebuilt binaries instead of compiling from source.
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY shared/package.json shared/
@@ -14,7 +14,7 @@ COPY server/ server/
 # shared/ is TS-source and gets bundled in; better-sqlite3 stays external.
 RUN npm run build -w server
 
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /app/server/dist/ ./dist/

@@ -72,7 +72,7 @@ updates:
         update-types:
           - version-update:semver-patch
 
-  # /server  — the node:24-bookworm-slim base image of the published
+  # /server  — the node:26-bookworm-slim base image of the published
   #            ghcr.io server image. Both build and runtime stages share the
   #            tag on purpose (better-sqlite3 NODE_MODULE_VERSION must match);
   #            Dependabot bumps both together because they are the same image.

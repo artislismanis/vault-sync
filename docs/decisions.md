@@ -967,3 +967,15 @@ work unchanged). **Consequence accepted**: `semver-patch` classification is
 unreliable for dependencies that don't follow strict semver, so the
 occasional patch will still leak through — the `/deploy` MinIO images use
 date-based tags and are the likely offender here.
+
+**2026-12-20 — Node 26 everywhere; replaces the Node 24 part of the tooling
+decision of 2026-07-11.** Local work already ran on Node 26, so CI tested a
+different version from the one people use. Every pin now picks 26: `.nvmrc`,
+the `node-version` lines in `ci.yml` and `release.yml`, and both `FROM` lines
+in `server/Dockerfile`, which stay on the same `node:26-bookworm-slim` image.
+
+`better-sqlite3` stays at `^12.11.1`. The slim image has no compiler, and
+12.11.1 ships a prebuilt file for Node 26 on `linux-x64`. `engines` (`>=22`)
+and `--target=node22` stay, as they set the oldest Node allowed.
+
+**Rules out**: moving off Debian bookworm; changing the lock file.
