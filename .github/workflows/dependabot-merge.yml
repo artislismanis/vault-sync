@@ -1,0 +1,57 @@
+name: dependabot-merge
+
+# Merges a minor or patch update once every other check on it has passed. A
+# major update, or one that fails, stays open for a person.
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: dependabot-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: read
+      actions: read
+    steps:
+      - id: update
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: Merge once every other check passes
+        if: contains(fromJSON('["version-update:semver-minor", "version-update:semver-patch"]'), steps.update.outputs.update-type)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # GitHub lists a check only once its workflow has started.
+          sleep 60
+          while true; do
+            # Exits non-zero while a check is pending or failed, and prints the list either way.
+            checks="$(gh pr checks "$PR" --json bucket,name,workflow || true)"
+            others="$(jq --arg me "$GITHUB_WORKFLOW" '[.[] | select(.workflow != $me)]' <<<"${checks:-[]}")"
+            if jq -e 'any(.bucket == "fail" or .bucket == "cancel")' <<<"$others" >/dev/null; then
+              echo "::notice::A check failed, so this update waits for a person."
+              exit 0
+            fi
+            jq -e 'any(.bucket == "pending")' <<<"$others" >/dev/null || break
+            sleep 30
+          done
+          if ! jq -e 'any(.bucket == "pass")' <<<"$others" >/dev/null; then
+            echo "::error::No check ran on this update, so it was not merged."
+            exit 1
+          fi
+          if ! gh pr merge "$PR" --squash --match-head-commit "$HEAD"; then
+            [ "$(gh pr view "$PR" --json mergeStateStatus --jq .mergeStateStatus)" = BEHIND ] || exit 1
+            echo "::notice::Another merge got in first, so this update waits for a person to update its branch."
+          fi
