@@ -17,7 +17,7 @@ BRAT handles updates on each device: BRAT settings → "Check for updates"
 
 ## Releasing (maintainer)
 
-Tag a release as described in `CLAUDE.md` (`npm version patch -w plugin -w
+Tag a release as described in `AGENTS.md` (`npm version patch -w plugin -w
 server`, commit, bare-semver tag, push). GitHub Actions publishes the BRAT
 release assets and the container image.
 

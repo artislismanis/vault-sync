@@ -39,7 +39,7 @@ Works on desktop and mobile.
 ## Development
 
 npm workspaces monorepo: `server/` (Fastify), `plugin/` (Obsidian, esbuild),
-`shared/` (protocol schemas + crypto). See `CLAUDE.md` for commands and
+`shared/` (protocol schemas + crypto). See `AGENTS.md` for commands and
 [docs/README.md](docs/README.md) for the full documentation map (tutorial,
 how-to guides, reference, architecture/protocol, spec, decision log).
 

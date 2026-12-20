@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { vaultIdSchema, itemIdSchema, revisionIdSchema, deviceIdSchema } from './ids';
 
 // REST protocol schemas — the single source of truth for message shapes,
-// imported by both server and plugin (CLAUDE.md hard rule 6). Everything the
+// imported by both server and plugin (AGENTS.md hard rule 6). Everything the
 // server stores or returns here is either opaque ciphertext (B64/hex fields)
 // or structural metadata the trust model explicitly permits.
 
