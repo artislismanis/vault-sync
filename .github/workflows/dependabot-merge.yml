@@ -51,4 +51,7 @@ jobs:
             echo "::error::No check ran on this update, so it was not merged."
             exit 1
           fi
-          gh pr merge "$PR" --squash --match-head-commit "$HEAD"
+          if ! gh pr merge "$PR" --squash --match-head-commit "$HEAD"; then
+            [ "$(gh pr view "$PR" --json mergeStateStatus --jq .mergeStateStatus)" = BEHIND ] || exit 1
+            echo "::notice::Another merge got in first, so this update waits for a person to update its branch."
+          fi
