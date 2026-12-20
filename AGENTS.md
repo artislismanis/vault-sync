@@ -43,12 +43,20 @@ docs/      Specs and decisions (see above)
   (full reference: `docs/reference/admin-cli.md`)
 - Plugin dev build: `npm run dev -w plugin` (watch mode; set `OUTFILE=<vault>/.obsidian/plugins/vault-sync/main.js` to build into a test vault)
 - Plugin release build: `npm run build -w plugin` → `plugin/main.js`
-- Release (plugin + server image): `npm version patch -w plugin -w server`
-  (plugin's script syncs manifest.json/versions.json; server version surfaces
-  at /healthz) → commit → `git tag <version>` (bare semver, no `v`, must equal
-  both versions) → `git push && git push --tags`.
-  GitHub Actions then publishes the BRAT release assets and pushes
-  `ghcr.io/artislismanis/vault-sync-server:<version>` + `:latest`.
+- Release (plugin + server image), from a commit that is on `main`:
+  1. On a branch, run `npm version patch -w plugin -w server --no-git-tag-version`
+     (plugin's script syncs manifest.json/versions.json; server version surfaces
+     at /healthz). Commit all five files it changes: `package-lock.json`,
+     `plugin/manifest.json`, `plugin/package.json`, `plugin/versions.json` and
+     `server/package.json`. Make no tag.
+  2. Push the branch and merge its pull request. `main` takes no direct push.
+  3. Pull `main`. Find the commit the merge put on it: a squash or rebase
+     merge makes a new commit, so never tag the one on the branch.
+  4. `git tag <version> <merged-commit>` (bare semver, no `v`, must equal both
+     versions), then `git push origin <version>`. Never use `git push --tags`.
+     `release.yml` stops before any build if the tagged commit is not on `main`.
+     GitHub Actions then publishes the BRAT release assets and pushes
+     `ghcr.io/artislismanis/vault-sync-server:<version>` + `:latest`.
 
 ## Hard rules
 

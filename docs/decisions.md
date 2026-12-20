@@ -979,3 +979,20 @@ in `server/Dockerfile`, which stay on the same `node:26-bookworm-slim` image.
 and `--target=node22` stay, as they set the oldest Node allowed.
 
 **Rules out**: moving off Debian bookworm; changing the lock file.
+
+**2026-12-20 — Releases come only from commits on `main`.** The old steps
+pushed the version bump straight to `main`, which GitHub refuses. `git push
+--tags` still went through, so tag `0.0.16` sits on a commit that `main` does
+not hold. The steps now bump on a branch with `--no-git-tag-version`, merge
+the pull request, tag the commit the merge put on `main`, and push that one
+tag by name.
+
+`release.yml` has a `check-main` job that every other job waits for. It
+checks out full history and runs `.github/scripts/check-on-main.sh`, which
+fails unless the tagged commit is an ancestor of `origin/main`. A git error
+counts as a fail. `server/src/release-check.test.ts` covers the script on a
+throwaway repo.
+
+**Rules out**: moving tag `0.0.16`; changing the branch or tag rules on
+GitHub. **Consequence accepted**: GitHub runs the `release.yml` held in the
+tagged commit, so a tag on a commit made before this check skips it.
