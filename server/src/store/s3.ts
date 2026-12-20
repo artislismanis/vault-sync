@@ -9,7 +9,7 @@ import {
 } from '@aws-sdk/client-s3';
 import type { Config } from '../config';
 
-// The ONLY module that touches storage (CLAUDE.md hard rule 5). Everything
+// The ONLY module that touches storage (AGENTS.md hard rule 5). Everything
 // persistent lives in the bucket; the SQLite index is derived and expendable.
 
 export interface ObjectMeta {

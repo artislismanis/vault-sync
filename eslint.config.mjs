@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 // Node/Electron modules that must never be imported from mobile-safe code
-// (plugin/ and shared/). Enforces CLAUDE.md hard rule 2 mechanically.
+// (plugin/ and shared/). Enforces AGENTS.md hard rule 2 mechanically.
 // Bare builtin names go in `paths` (exact match) — as gitignore-style
 // `patterns` they would also match local dirs like ./crypto/.
 const MOBILE_BAN_MESSAGE =
