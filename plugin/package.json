@@ -16,6 +16,6 @@
   "devDependencies": {
     "builtin-modules": "^5.5.0",
     "esbuild": "^0.28.2",
-    "obsidian": "^1.14.4"
+    "obsidian": "^1.16.0"
   }
 }
