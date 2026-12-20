@@ -2,7 +2,7 @@
 
 Failure here means lost notes, or a server that can read them. Both are always Important. The six hard rules in `AGENTS.md` set the bar, so check each one a change touches.
 
-- Nothing sent to the server, logged or put in an error holds plain text, a file name, a path or a key.
+- Nothing sent to the server, or logged by it, holds file content, a file name, a path or a key.
 - Before a file is overwritten, deleted or merged, its old version must be in the history.
 - Think through two devices that edit at once, and a sync that stops half way.
 - Code in `plugin/` must start cold on a phone and catch up.
