@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: npm run build
@@ -28,7 +28,7 @@ jobs:
       - run: npm run lint
 
   # Builds the server image without pushing. The runner has a full build
-  # toolchain but node:24-bookworm-slim does not, so a dependency that ships
+  # toolchain but node:26-bookworm-slim does not, so a dependency that ships
   # no prebuilt binary passes `test` and then fails only at release time —
   # exactly how better-sqlite3 13.0.2 broke the 0.0.14 release. This job is
   # the only place that difference is visible before a tag is pushed.
