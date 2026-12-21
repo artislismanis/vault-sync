@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deriveVaultKeys, getSodium, initSodium, VaultKeys } from '@vault-sync/shared';
 // The REAL engine and REST client against the REAL built server and a REAL S3
-// store. Run with `npm run verify` (needs Docker for MinIO, see the skill).
+// store. Run with `npm run verify` (needs an S3 store, see the skill).
 import { SyncEngine } from '../../plugin/src/sync/engine';
 import { IndexStore } from '../../plugin/src/sync/index-store';
 import { ChunkSpool } from '../../plugin/src/sync/spool';

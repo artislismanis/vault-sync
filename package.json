@@ -13,7 +13,7 @@
   },
   "scripts": {
     "build": "npm run typecheck && npm run build --workspaces --if-present",
-    "typecheck": "tsc --noEmit -p shared && tsc --noEmit -p server && tsc --noEmit -p plugin",
+    "typecheck": "tsc --noEmit -p shared && tsc --noEmit -p server && tsc --noEmit -p server/verify && tsc --noEmit -p plugin",
     "test": "vitest run",
     "verify": "npm run build -w server && vitest run -c server/verify/vitest.config.ts --bail 1",
     "lint": "eslint . && prettier --check .",
