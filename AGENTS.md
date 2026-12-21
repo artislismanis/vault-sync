@@ -86,3 +86,4 @@ docs/      Specs and decisions (see above)
 - Prefer boring, well-maintained libraries; this must run unattended for years.
 - Write tests alongside sync/merge/crypto logic — these are the correctness core.
 - Update `docs/` in the same change when behaviour diverges from the spec.
+- After a change under `plugin/src/sync`, `plugin/src/merge`, `server/src/routes` or `shared/src/crypto`, follow `.claude/skills/verify/SKILL.md`.
