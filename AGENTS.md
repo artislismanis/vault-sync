@@ -36,7 +36,7 @@ docs/      Specs and decisions (see above)
   because prettier mangles its `${VAR}` spans and `**bold**` headings
 - Server dev: `npm run dev -w server` — reads S3 endpoint/credentials from `../.env`
   (copy `.env.example`; point at any S3-compatible store). `docker-compose.dev.yml`
-  is an OPTIONAL throwaway MinIO for integration testing only.
+  is an OPTIONAL throwaway S3 store (S3Mock) for integration testing only.
 - Admin CLI: `npm run -w server admin -- <command>` — status, set-password,
   hash-password, vault-list, vault-delete, rebuild-index, gc-blobs, prune,
   storage-usage, device-list, device-rename, device-revoke
@@ -86,3 +86,4 @@ docs/      Specs and decisions (see above)
 - Prefer boring, well-maintained libraries; this must run unattended for years.
 - Write tests alongside sync/merge/crypto logic — these are the correctness core.
 - Update `docs/` in the same change when behaviour diverges from the spec.
+- After a change under `plugin/src/sync`, `plugin/src/merge`, `server/src/routes` or `shared/src/crypto`, follow `.claude/skills/verify/SKILL.md`.
