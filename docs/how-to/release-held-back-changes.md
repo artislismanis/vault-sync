@@ -11,9 +11,11 @@ The first limit trips on **more than 20 files that are also more than 25%**. It 
 | Deletes this device sends to the server            | the files it last synced        |
 | Server changes that delete or overwrite files here | the files it has on this device |
 
+**Changes held by the first limit can run without forcing.** A later pass runs them at 20 or fewer. It also runs them at 25% or less of the files above. Adding or pulling files lowers that figure, even within the same sync.
+
 The second limit is on deletes and not overwrites. Once **50 have run in 10 minutes**, the plugin holds the next ones. One pass can take the total past 50.
 
-The connections share this count. Reloading the plugin resets it.
+Your vault and shared folders share this count. Reloading the plugin resets it.
 
 ## What you see
 
@@ -23,7 +25,7 @@ The connections share this count. Reloading the plugin resets it.
 
 To open the list, run the command **Review blocked changes**. On a desktop, you can also right-click the status bar and pick it there.
 
-A big folder move counts as deletes of the old paths. Until you release them, other devices can show the folder twice.
+A big folder move counts as deletes of the old paths. While the plugin holds them, other devices can show the folder twice.
 
 ## Check the list first
 
@@ -49,4 +51,4 @@ Deletes marked "(delete burst)" are over the second limit. **A later sync can ru
 3. For **Delete locally**, edit the files to keep. The plugin spares edited ones.
 4. Resume sync.
 
-These steps also work for deletes held by the first limit.
+These steps also work for deletes held by the first limit. Adding or pulling files can let those run, so pause at once.
