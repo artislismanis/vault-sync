@@ -7,11 +7,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const root = resolve(__dirname, '../..');
 
 describe('the image dependencies', () => {
-  const range = (path: string): string =>
-    JSON.parse(readFileSync(join(root, path), 'utf8')).dependencies['better-sqlite3'];
-
-  it('asks for the same better-sqlite3 as the server is tested with', () => {
-    expect(range('server/docker/runtime-package.json')).toBe(range('server/package.json'));
+  it('all come from the lock file', () => {
+    const dockerfile = readFileSync(join(root, 'server/Dockerfile'), 'utf8');
+    const installs = dockerfile.match(/^RUN .*\bnpm (?!run\b).*$/gm);
+    expect(installs).toEqual(['RUN npm ci']);
   });
 });
 

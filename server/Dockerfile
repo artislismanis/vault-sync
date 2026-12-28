@@ -17,9 +17,8 @@ FROM node:26-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /app/server/dist/ ./dist/
-COPY server/docker/runtime-package.json ./package.json
-# Installs only better-sqlite3 (the lone unbundleable runtime dep).
-RUN npm install --omit=dev --no-audit --no-fund
+# Never npm install here: it skips the lock file. See docs/decisions.md, 2026-12-28.
+COPY --from=build /app/node_modules/better-sqlite3/ ./node_modules/better-sqlite3/
 RUN useradd -r -u 10001 vaultsync && mkdir -p /data && chown vaultsync /data
 USER vaultsync
 ENV DATA_DIR=/data

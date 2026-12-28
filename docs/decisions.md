@@ -1008,9 +1008,17 @@ drops that field. `npm ci` then runs `node-gyp`, which needs Python. The root
 The `docker-build` job runs the image it built. It fails unless `/healthz`
 answers `"ok":true`, as the status is 200 even with the store down.
 
-This replaces the pin below 13 and the Dependabot block in the entry
+The image copies `better-sqlite3` from the build stage. There `npm ci` checks
+it against the lock file. An `npm install` in the last stage skips that check.
+It takes the newest 13 on the day of the build.
+
+`engines` asks for `^22.14.0 || >=23.6.0`. 13.2.0 needs Node-API 10, and
+crashes on a Node without it.
+
+This entry replaces the pin below 13 and the Dependabot block in the entry
 "better-sqlite3 pinned below 13 until prebuilts exist" of 2026-08-02. It also
-replaces the hold at `^12.11.1` in "Node 26 everywhere" of 2026-12-20.
+replaces the hold at `^12.11.1` and the `>=22` in "Node 26 everywhere" of
+2026-12-20.
 
 **Rules out**: Python or a compiler in the image. `--ignore-scripts` in the
 Dockerfile, which covers the image alone. **Consequence accepted**: an npm
