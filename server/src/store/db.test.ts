@@ -51,15 +51,15 @@ describe('openDb on a folder that better-sqlite3 12.11.1 made', () => {
 });
 
 describe('openDb', () => {
-  it('changes no row and no user_version on a second open, for any rows', () => {
-    for (let seed = 0; seed < 100; seed++) {
-      const folder = join(dir, String(seed));
-      open(folder, (db) => insertRows(db, makeRows(seed)));
-      const first = open(folder, state);
-      expect(open(folder, state), `seed ${seed}`).toEqual(first);
-      expect(first, `seed ${seed}`).toEqual({ version: 4, rows: makeRows(seed) });
-    }
-  });
+  it.each(Array.from({ length: 100 }, (_, seed) => seed))(
+    'changes no row and no user_version on a second open (seed %i)',
+    (seed) => {
+      open(dir, (db) => insertRows(db, makeRows(seed)));
+      const first = open(dir, state);
+      expect(open(dir, state)).toEqual(first);
+      expect(first).toEqual({ version: 4, rows: makeRows(seed) });
+    },
+  );
 
   it.each(['missing', 'empty'])('makes index.db at user_version 4 in a %s folder', (kind) => {
     const folder = join(dir, 'new');
