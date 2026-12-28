@@ -1,6 +1,5 @@
-# Both stages MUST use the same Node image: better-sqlite3 is a native module
-# and NODE_MODULE_VERSION must match at runtime. Debian (not Alpine) so npm
-# uses prebuilt binaries instead of compiling from source.
+# This image has no compiler, so better-sqlite3 must run from the files built
+# into its package. See docs/decisions.md, 2026-12-28.
 FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
