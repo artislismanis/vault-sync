@@ -40,14 +40,6 @@ updates:
       - dependency-name: '*'
         update-types:
           - version-update:semver-patch
-      # better-sqlite3 is the one dependency whose majors depend on an
-      # external step we don't control: the maintainers publishing prebuilt
-      # binaries. 13.0.2 shipped with none, so it cannot install in
-      # node:24-bookworm-slim (no Python/node-gyp) and broke the 0.0.14
-      # release. Upgrade deliberately, once prebuilts exist for the target.
-      - dependency-name: better-sqlite3
-        update-types:
-          - version-update:semver-major
 
   # Grouped including majors: these four actions move in lockstep and CI
   # exercises checkout/setup-node directly, so one PR is easier to judge than
@@ -74,8 +66,8 @@ updates:
 
   # /server  — the node:26-bookworm-slim base image of the published
   #            ghcr.io server image. Both build and runtime stages share the
-  #            tag on purpose (better-sqlite3 NODE_MODULE_VERSION must match);
-  #            Dependabot bumps both together because they are the same image.
+  #            tag on purpose; Dependabot bumps both together because they are
+  #            the same image.
   # /deploy  — docker-compose.yml. The bundled-minio images are now pinned to
   #            concrete RELEASE tags, so there is something to track. Caveat:
   #            MinIO uses date-based tags, which Dependabot handles less

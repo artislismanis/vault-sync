@@ -996,3 +996,30 @@ throwaway repo.
 **Rules out**: moving tag `0.0.16`; changing the branch or tag rules on
 GitHub. **Consequence accepted**: GitHub runs the `release.yml` held in the
 tagged commit, so a tag on a commit made before this check skips it.
+
+**2026-12-28: `better-sqlite3` moves to 13, and npm does not compile it.**
+13.2.0 holds its built files inside the package, so the image needs no
+compiler and no download.
+
+The package says `gypfile: false` to stop npm compiling it. The lock file
+drops that field. `npm ci` then runs `node-gyp`, which needs Python. The root
+`package.json` stops this with `allowScripts`.
+
+The `docker-build` job runs the image it built. It fails unless `/healthz`
+answers `"ok":true`, as the status is 200 even with the store down.
+
+The image copies `better-sqlite3` from the build stage. There `npm ci` checks
+it against the lock file. An `npm install` in the last stage skips that check.
+It takes the newest 13 on the day of the build.
+
+`engines` asks for `^22.14.0 || >=23.6.0`. 13.2.0 needs Node-API 10, and
+crashes on a Node without it.
+
+This entry replaces the pin below 13 and the Dependabot block in the entry
+"better-sqlite3 pinned below 13 until prebuilts exist" of 2026-08-02. It also
+replaces the hold at `^12.11.1` and the `>=22` in "Node 26 everywhere" of
+2026-12-20.
+
+**Rules out**: Python or a compiler in the image. `--ignore-scripts` in the
+Dockerfile, which covers the image alone. **Consequence accepted**: an npm
+too old for `allowScripts` compiles the package, and then needs Python.

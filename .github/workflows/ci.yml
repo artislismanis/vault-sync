@@ -27,13 +27,14 @@ jobs:
       - run: npm test
       - run: npm run lint
 
-  # Builds the server image without pushing. The runner has a full build
-  # toolchain but node:26-bookworm-slim does not, so a dependency that ships
-  # no prebuilt binary passes `test` and then fails only at release time —
+  # Builds the server image and runs it, without pushing. The runner has a full
+  # build toolchain but node:26-bookworm-slim does not, so a dependency that
+  # ships no prebuilt binary passes `test` and then fails only at release time —
   # exactly how better-sqlite3 13.0.2 broke the 0.0.14 release. This job is
   # the only place that difference is visible before a tag is pushed.
   docker-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,3 +44,7 @@ jobs:
           context: .
           file: server/Dockerfile
           push: false
+          load: true
+          tags: vault-sync-server:ci
+      - run: docker compose -f docker-compose.dev.yml up -d --wait
+      - run: sh .github/scripts/smoke-image.sh vault-sync-server:ci

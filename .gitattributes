@@ -21,6 +21,9 @@ Dockerfile  text eol=lf
 *.jpg       binary
 *.jpeg      binary
 *.ico       binary
+*.db        binary
+*.db-shm    binary
+*.db-wal    binary
 
 # Keep generated lockfiles out of GitHub language stats and PR diff noise.
 package-lock.json linguist-generated=true
