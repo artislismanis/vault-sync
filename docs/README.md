@@ -17,6 +17,8 @@ looking up, understanding.
   mount a shared vault at a local folder
 - [Change the account password](how-to/change-the-account-password.md)
 - [Manage devices](how-to/manage-devices.md) — list, rename, revoke
+- [Release held-back changes](how-to/release-held-back-changes.md): why a
+  delete or overwrite did not sync
 - [Delete a vault](how-to/delete-a-vault.md)
 - [Back up and restore](how-to/back-up-and-restore.md)
 - [Update server and plugin](how-to/update-server-and-plugin.md)
