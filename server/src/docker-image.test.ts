@@ -9,8 +9,8 @@ const root = resolve(__dirname, '../..');
 describe('the image dependencies', () => {
   it('all come from the lock file', () => {
     const dockerfile = readFileSync(join(root, 'server/Dockerfile'), 'utf8');
-    const installs = dockerfile.match(/^RUN .*\bnpm (?!run\b).*$/gm);
-    expect(installs).toEqual(['RUN npm ci']);
+    const calls = dockerfile.replace(/^\s*#.*$/gm, '').match(/\bnpm\b[^\w-]+[\w-]+/g);
+    expect(calls).toEqual(['npm ci', 'npm run']);
   });
 });
 
